@@ -215,7 +215,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 		}
 	})
 
-	dynamicHandler := permissiveCORS(dynamicMux)
+	dynamicHandler := permissiveCORS(SourceValidation("http://localhost:3030", renderer, dynamicMux))
 
 	mainMux := http.NewServeMux()
 	mainMux.HandleFunc("GET /health", func(responseWriter http.ResponseWriter, _ *http.Request) {
@@ -237,6 +237,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 		mainMux,
 		cspNonce,
 		recoverPanics(logger, renderer),
+		applyNoSniff,
 	)
 	return &Application{Handler: handler, publicRoot: publicRoot}, nil
 }

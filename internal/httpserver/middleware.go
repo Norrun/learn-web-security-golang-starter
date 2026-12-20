@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
+	"log"
 	"math"
 	"net"
 	"net/http"
@@ -240,4 +241,25 @@ func boolToInt64(value bool) int64 {
 		return 1
 	}
 	return 0
+}
+
+func applyNoSniff(h http.Handler) http.Handler {
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("X-Content-Type-Options", "nosniff")
+		h.ServeHTTP(w, r)
+	}
+	return http.HandlerFunc(handler)
+
+}
+
+func SourceValidation(origin string, render *templates.Renderer, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.Header.Get("Origin") == origin || (strings.HasPrefix(r.Referer(), origin) && !strings.HasPrefix(r.Referer(), origin+".") && r.Header.Get("Origin") == "") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		httpx.RespondWithErrorPage(w, render, 403, "Forbidden", "Forbidden")
+		log.Print(r.Header.Get("Origin"))
+		log.Print(r.Referer())
+	})
 }
