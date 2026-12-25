@@ -237,6 +237,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 		mainMux,
 		cspNonce,
 		ContentSecurityPolicy,
+		//DebugNoCache,
 		recoverPanics(logger, renderer),
 		applyNoSniff,
 	)
